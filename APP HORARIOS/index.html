@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CONTROL DE HORARIOS - Aplicativo de Gestión</title>
+    
+    <link rel="stylesheet" href="styles.css"> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    
+    <style>
+        /* Estilos de visibilidad controlados por JavaScript */
+        #main-app-content {
+            display: none; 
+        }
+    </style>
+</head>
+<body>
+
+<div id="login-container" class="login-container">
+    <h2>Acceso al Sistema</h2>
+    <input type="text" id="admin-user" placeholder="Usuario Admin">
+    <input type="password" id="admin-pass" placeholder="Contraseña Admin">
+    <button class="btn btn-primary" onclick="loginAdmin()" style="width: 85%;">Acceder</button>
+</div>
+
+<div id="main-app-content" class="app-container">
+    
+    <div class="header">
+        CONTROL DE HORARIOS
+    </div>
+    <div class="sidebar">
+        <div class="sidebar-item active" data-module="dashboard" onclick="showModule('dashboard')">
+            <i class="fas fa-chart-line"></i> 📊 Vista Principal
+        </div>
+        <div class="sidebar-item" data-module="gestion-empleados" onclick="showModule('gestion-empleados')">
+            <i class="fas fa-users"></i> 👥 Gestión de Empleados
+        </div>
+        <div class="sidebar-item" data-module="reportes" onclick="showModule('reportes')">
+            <i class="fas fa-file-excel"></i> 📄 Generación de Reportes
+        </div>
+        <div class="sidebar-item" data-module="admin-management" onclick="showModule('admin-management')">
+            <i class="fas fa-user-shield"></i> 🔑 Admin Users
+        </div>
+        <div class="sidebar-footer">
+            <button class="btn btn-danger btn-logout" onclick="logoutAdmin()">Cerrar Sesión 🚪</button>
+        </div>
+    </div>
+    
+    <div class="main-content-area">
+
+        <div id="module-dashboard" class="module-content">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h2>Estado General (Control de Fichaje)</h2>
+            </div>
+            
+            <h3 style="margin-top: 0;">Empleados y Estado Actual</h3>
+            <table id="employee-status-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Nombre</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th>Último Fichaje</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    </tbody>
+            </table>
+
+            <hr>
+
+            <h3>Fichaje Manual con Fecha/Hora Específica</h3>
+            <select id="manual-emp-select" style="width: 25%; margin-right: 10px;">
+                <option value="">Seleccione Empleado</option>
+            </select>
+            <input type="date" id="manual-date" style="width: 15%;">
+            <input type="time" id="manual-time" style="width: 15%; margin-right: 10px;">
+            <button class="btn btn-success" onclick="registerManualFichaje('entrada')">Registrar Entrada Manual 🟢</button>
+            <button class="btn btn-danger" onclick="registerManualFichaje('salida')">Registrar Salida Manual 🔴</button>
+            <p id="manual-fichaje-msg"></p>
+
+        </div>
+
+        <div id="module-gestion-empleados" class="module-content" style="display: none;">
+            <h2>Gestión de Empleados</h2>
+
+            <h3>Registro de Nuevos Empleados</h3>
+            <input type="text" id="new-emp-id" placeholder="ID (Ej: EMP001)" style="width: 15%;">
+            <input type="text" id="new-emp-name" placeholder="Nombre Completo" style="width: 30%;">
+            <input type="text" id="new-emp-role" placeholder="Rol/Puesto" style="width: 25%;">
+            <button class="btn btn-primary" onclick="addEmployee()">Registrar Empleado</button>
+            
+            <p style="margin-top: 20px;">* La lista de empleados registrados con opciones de edición/eliminación se encuentra en la Vista Principal.</p>
+
+            <hr>
+
+            <h2>Registro de Novedades (Ausencias / Permisos)</h2>
+            <div style="display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap;">
+                
+                <div style="flex-grow: 1;">
+                    <label for="novedad-emp-select">Empleado:</label>
+                    <select id="novedad-emp-select" style="width: 100%;">
+                        <option value="">Seleccione Empleado</option>
+                        </select>
+                </div>
+
+                <div style="width: 20%;">
+                    <label for="novedad-tipo">Tipo de Novedad:</label>
+                    <select id="novedad-tipo" style="width: 100%;">
+                        <option value="">Seleccione...</option>
+                        <option value="LICENCIA NO REMUNERADA">LICENCIA NO REMUNERADA</option>
+                        <option value="INCAPACIDAD">INCAPACIDAD</option>
+                        <option value="INASISTENCIA">INASISTENCIA</option>
+                        <option value="SALE AL MEDICO">SALE AL MÉDICO</option>
+                        <option value="REDUCCION JORNADA">REDUCCIÓN JORNADA</option>
+                        <option value="PERMISO">PERMISO</option>
+                        <option value="CANCELACION">CANCELACIÓN</option>
+                        <option value="VACACIONES">VACACIONES</option>
+                        <option value="LICENCIA MATERNIDAD">LICENCIA MATERNIDAD</option>
+                    </select>
+                </div>
+
+                <div style="width: 15%;">
+                    <label for="novedad-fecha-inicio">Fecha Inicio:</label>
+                    <input type="date" id="novedad-fecha-inicio" style="width: 100%;">
+                </div>
+
+                <div style="width: 15%;">
+                    <label for="novedad-fecha-fin">Fecha Fin (Opcional):</label>
+                    <input type="date" id="novedad-fecha-fin" style="width: 100%;">
+                </div>
+
+                <button class="btn btn-danger" onclick="addNovedad()" style="margin-bottom: 15px; height: 45px;">Registrar Novedad 📝</button>
+            </div>
+            
+            <p id="novedad-msg" style="margin-top: 15px;"></p>
+
+        </div>
+
+        <div id="module-reportes" class="module-content" style="display: none;">
+            <h2>Generador de Reportes Periódicos</h2>
+            
+            <p>El reporte detallado incluye Fecha, Entrada, Salida y Horas Diarias trabajadas. **Las novedades aparecerán en una columna separada.**</p>
+            <input type="date" id="report-start-date">
+            <input type="date" id="report-end-date">
+            <button class="btn btn-primary" onclick="calculateAndRenderReport()">Calcular Reporte Detallado</button>
+            <button class="btn btn-success" onclick="exportToExcel()">Descargar a Excel⬇️</button>
+
+            <div id="reporte-resultados">
+                <h4 style="margin-top: 20px;">Previsualización del Reporte Diario</h4>
+                <table id="report-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Entrada</th>
+                            <th>Salida</th>
+                            <th>Horas Diarias (hh:mm)</th>
+                            <th>Novedad Registrada</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="module-admin-management" class="module-content" style="display: none;">
+            <div id="admin-management-section">
+                <h2 style="color: var(--color-accent);">Gestión de Usuarios Administradores 🔑</h2>
+                <p style="color: var(--color-text); font-style: italic;">(Visible y funcional solo para el Administrador Principal)
+                    <br>Nota: Este módulo se muestra/oculta basado en el rol de Administrador.</p>
+                
+                <h3>Crear Nuevo Administrador</h3>
+                <input type="text" id="new-admin-user" placeholder="Nuevo Usuario Admin" style="width: 20%;">
+                <input type="password" id="new-admin-pass" placeholder="Contraseña Admin" style="width: 20%;">
+                <button class="btn btn-primary" onclick="addAdminUser()">Crear Nuevo Administrador</button>
+    
+                <h3 style="margin-top: 15px;">Administradores Registrados</h3>
+                <table id="admin-list-table">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Rol</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script src="app.js"></script> 
+</body>
+</html>
